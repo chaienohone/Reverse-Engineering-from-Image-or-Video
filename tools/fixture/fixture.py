@@ -143,6 +143,13 @@ def legend(sh, x, y, show_part, clamps=False):
         sh.text(x + 105, y, "K = điểm kẹp (mũi tên đỏ = hướng lực kẹp)", 2.0, color="#c0392b")
 
 
+def _rel(spec_path, p):
+    """Paths in a spec JSON are relative to that JSON file (absolute paths unchanged)."""
+    if not p or os.path.isabs(p):
+        return p
+    return os.path.join(os.path.dirname(os.path.abspath(spec_path)), p)
+
+
 def _run_checks(insts, part, fx, tag, base=None):
     msgs = F.check(insts, part, fx, base)
     bad = [m for m in msgs if not m.startswith("OK")]
@@ -150,6 +157,7 @@ def _run_checks(insts, part, fx, tag, base=None):
     for m in msgs:                     # trọng tâm luôn in (nền và cụm), lỗi/cảnh báo luôn in
         if m in bad or "trọng tâm" in m:
             print("  " + m)
+    return bad
 
 
 # ====================================================================== concepts
@@ -157,8 +165,8 @@ def cmd_concepts(spec_path, out, show_part):
     spec = json.load(open(spec_path, encoding="utf-8"))
     date = spec.get("date", datetime.date.today().strftime("%d/%m/%Y"))
     os.makedirs(out, exist_ok=True)
-    part = F.load_part(spec.get("part"))
-    base = F.load_part(spec.get("base"))
+    part = F.load_part(_rel(spec_path, spec.get("part")))
+    base = F.load_part(_rel(spec_path, spec.get("base")))
     pdfp = os.path.join(out, "concepts.pdf")
     n = len(spec["options"])
     with PdfPages(pdfp) as pdf:
@@ -209,9 +217,7 @@ def measurement_gate(spec, spec_path):
             sys.path.insert(0, p)
     import assembly as A
     from spec_check import unmeasured
-    ap = spec["assembly"]
-    if not os.path.isabs(ap):
-        ap = os.path.join(os.path.dirname(os.path.abspath(spec_path)), ap)
+    ap = _rel(spec_path, spec["assembly"])
     try:
         asm = A.load(ap)
     except A.AssemblyError as e:
@@ -230,6 +236,14 @@ def measurement_gate(spec, spec_path):
         if miss:
             errs.append("ERROR %s chưa đo: %s" % (ref, ", ".join(miss[fid])))
             n_missing += len(miss[fid])
+    # the STEP the checks run on must be rebuilt after the last spec/assembly change
+    srcs = [ap] + [os.path.join(asm["_dir"], p["spec"]) for p in asm["parts"]]
+    newest = max(srcs, key=os.path.getmtime)
+    for key in ("part", "base"):
+        sp = _rel(spec_path, spec.get(key))
+        if sp and os.path.exists(sp) and os.path.getmtime(sp) < os.path.getmtime(newest):
+            errs.append("ERROR STEP %s (%s) cũ hơn %s – chạy lại tools/assembly/assembly.py trước"
+                        % (key, os.path.basename(sp), os.path.basename(newest)))
     return errs, n_missing
 
 
@@ -305,9 +319,12 @@ def cmd_build(spec_path, out, show_part):
     date = spec.get("date", datetime.date.today().strftime("%d/%m/%Y"))
     fx = spec["fixture"]
     os.makedirs(out, exist_ok=True)
-    part = F.load_part(spec.get("part"))
+    part = F.load_part(_rel(spec_path, spec.get("part")))
     insts = F.build(fx)
-    _run_checks(insts, part, fx, "Đồ gá", F.load_part(spec.get("base")))
+    bad = _run_checks(insts, part, fx, "Đồ gá", F.load_part(_rel(spec_path, spec.get("base"))))
+    if any(m.startswith("ERROR") for m in bad):
+        print("Đồ gá còn lỗi – sửa mọi dòng ERROR, không xuất STEP.")
+        sys.exit(3)
     bl = F.bom(insts)
     pos_of = {i: l["pos"] for l in bl for i in l["ids"]}
     name = spec.get("asm_name", "do_ga")

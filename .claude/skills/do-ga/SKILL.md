@@ -5,9 +5,9 @@ description: Thiết kế đồ gá lắp ráp cho một cụm lắp: đợt 1 (
 
 # Đồ gá lắp ráp cho cụm
 
-Trả lời tiếng Việt, ngắn. Lệnh chạy từ gốc repo. `PY` = đường dẫn trong file `.python-path` (do `setup.ps1` ghi). Bash: `PY=$(cat .python-path)`; PowerShell: `$PY = Get-Content .python-path`. Chưa có file → chạy `powershell -File setup.ps1` trước.
+Trả lời tiếng Việt, ngắn. Lệnh chạy từ gốc repo. `PY` = đường dẫn trong file `.python-path` (do `setup.ps1` ghi). Bash: `PY=$(tr -d '\r' < .python-path)`; PowerShell: `$PY = (Get-Content .python-path -Raw).Trim()`. Chưa có file → chạy `powershell -ExecutionPolicy Bypass -File setup.ps1` trước.
 Đầu vào: `san-pham/<ma-sp>/cum-lap/out/<name>_assembly.step` (cụm) và `<name>_base.step` (chi tiết
-nền), `sequence` trong `assembly.json`. Làm việc trong `san-pham/<ma-sp>/do-ga/`.
+nền), `sequence` trong `assembly.json`. Mọi file đồ gá nằm trong `san-pham/<ma-sp>/do-ga/` (không tạo thư mục ở gốc repo).
 Không đọc mã công cụ: chép template JSON, sửa số, chạy lệnh.
 
 **Cố định:** sản xuất loạt lớn, đế zero-point, 1 cụm mỗi lần gá, TCVN, khổ A4, khung tên chung, đúng
@@ -21,8 +21,8 @@ thao tác gì?" (bắt vít từ trên xuống / ép-lắp chi tiết khác vào
 - Lực ngang, nhấc lên (+Z), mô-men xoay, rung, hoặc nền không tự đứng vững → CẦN KẸP.
 
 ## B2 – Phân tích
-`"$PY" tools/fixture/fixture.py analyze <name>_base.step out` → đọc các dòng in (mặt phẳng, HOLE/BOSS,
-ARC) và `out/part_views.png`. Ghi: kích thước bao, mặt tì, lỗ/vấu dùng định vị được (không định vị vào
+`"$PY" tools/fixture/fixture.py analyze san-pham/<ma-sp>/cum-lap/out/<name>_base.step san-pham/<ma-sp>/do-ga/phan-tich` → đọc các dòng in (mặt phẳng, HOLE/BOSS,
+ARC) và `san-pham/<ma-sp>/do-ga/phan-tich/part_views.png`. Ghi: kích thước bao, mặt tì, lỗ/vấu dùng định vị được (không định vị vào
 lỗ ren), thành mỏng, chỗ các bước lắp tác động. Định vị **chi tiết nền**; đồ gá **không được va vào bất
 kỳ chi tiết nào của cụm** (công cụ kiểm trên cả cụm) và không cản đường dụng cụ ở mọi bước.
 
@@ -49,23 +49,26 @@ Tọa độ = tọa độ cụm (mm). Mặt tì thường z=0; mặt trên tấm
 trụ, 1–2 lần gá gia công.
 
 ## B7 – Đợt 1: 2 phương án (luôn dừng ở đây khi còn kích thước ước lượng)
-1. Chép `tools/fixture/templates/concepts_example.json` → `do-ga/concepts.json`; đặt `"part"` = STEP cụm,
-   `"base"` = STEP nền, **`"preliminary": true`**. Chạy
-   `"$PY" tools/fixture/fixture.py concepts do-ga/concepts.json do-ga/out` → sửa mọi dòng ERROR/WARN
-   (giao cắt chi tiết, locator không chạm, trọng tâm ngoài vùng đỡ). Đọc MỘT ảnh `do-ga/out/concept_B.png`,
+1. Chép `tools/fixture/templates/concepts_example.json` → `san-pham/<ma-sp>/do-ga/concepts.json`; đặt `"part"` = `"../cum-lap/out/<name>_assembly.step"`,
+   `"base"` = `"../cum-lap/out/<name>_base.step"` (đường dẫn trong JSON tính từ chính file JSON), **`"preliminary": true`**. Chạy
+   `"$PY" tools/fixture/fixture.py concepts san-pham/<ma-sp>/do-ga/concepts.json san-pham/<ma-sp>/do-ga/out` → sửa mọi dòng ERROR/WARN
+   (giao cắt chi tiết, locator không chạm, trọng tâm ngoài vùng đỡ). Đọc MỘT ảnh `san-pham/<ma-sp>/do-ga/out/concept_B.png`,
    tối đa 1 vòng sửa.
-2. Báo đường dẫn `do-ga/out/concepts.pdf`; so sánh A với B ngắn gọn + đề xuất; hỏi chọn A hay B.
+2. Báo đường dẫn `san-pham/<ma-sp>/do-ga/out/concepts.pdf`; so sánh A với B ngắn gọn + đề xuất; hỏi chọn A hay B.
    **Dừng.** Ghi lựa chọn vào `trang-thai.md`.
 
 ## B8 – Đợt 2: đồ gá chi tiết (chỉ khi kích thước định vị đã đo)
-1. Chép `tools/fixture/templates/fixture_example.json` → `do-ga/fixture.json`; đưa components/locators
+1. Chép `tools/fixture/templates/fixture_example.json` → `san-pham/<ma-sp>/do-ga/fixture.json` (`part`/`base` như concepts.json); đưa components/locators
    (và clamps) của phương án đã chọn vào `fixture`, thêm vít `shcs` + 2 chốt định vị cho mỗi khối,
    `notes`, `dims`. Thêm **bắt buộc**: `"assembly": "../cum-lap/assembly.json"` và
    `"requires_meas": [...]` = mọi feature `<chi_tiet>.<id>` mà đồ gá tì/định vị vào.
-2. `"$PY" tools/fixture/fixture.py build do-ga/fixture.json do-ga/out3d`.
+2. `"$PY" tools/fixture/fixture.py build san-pham/<ma-sp>/do-ga/fixture.json san-pham/<ma-sp>/do-ga/out3d`.
    Exit 2 + `ERROR ... chưa đo` → **không làm tiếp**: đọc cho người dùng danh sách kích thước cần đo
    (theo tên chi tiết + đặc trưng, bằng lời thường) → skill `cap-nhat-so-do`.
-3. Thành công: đọc `do-ga/out3d/ban_ve_lap.png` một lần (kiểm tra nội bộ). Báo đường dẫn
+   Exit 2 + `ERROR STEP ... cũ hơn` → chạy lại skill `ghep-cum` bước 2 rồi build lại.
+   Exit 3 (`ERROR` giao cắt / locator không chạm) → sửa tọa độ theo kích thước đã đo, build lại; không
+   giao file khi còn ERROR.
+3. Thành công: đọc `san-pham/<ma-sp>/do-ga/out3d/ban_ve_lap.png` một lần (kiểm tra nội bộ). Báo đường dẫn
    `<asm>_assembly.step` và `<asm>_step_tung_chi_tiet.zip` + số chi tiết + kết quả kiểm tra.
    Khe hở mặc định: định vị +0,05 mm trên kích thước đo; trám: rãnh 1,0 mm; mặt chỉ đỡ 0,1.
 

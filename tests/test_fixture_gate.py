@@ -51,6 +51,7 @@ def test_build_blocked_when_estimated(work):
 
 def test_build_ok_when_measured(work):
     _measure(work / "tam_de.json", {"lo_vit", "than"})
+    assert run_tool("assembly/assembly.py", work / "assembly.json", work / "asm").returncode == 0
     out = work / "out"
     r = run_tool("fixture/fixture.py", "build", _fixture_json(work), out)
     assert r.returncode == 0, r.stdout + r.stderr

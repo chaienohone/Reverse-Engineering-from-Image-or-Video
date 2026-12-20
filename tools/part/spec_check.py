@@ -55,12 +55,17 @@ def _get(spec, fid):
 
 
 def unmeasured(spec: dict, ids=None) -> dict:
+    """{feature_id: [unmeasured params]}. A feature without an id is never measured (key "#i")."""
     out = {}
-    targets = [_get(spec, i) for i in ids] if ids is not None else list(_by_id(spec).values())
-    for f in targets:
-        miss = [p for p in feature_params(f) if p not in f.get("meas", [])]
+    if ids is not None:
+        targets = [(i, _get(spec, i)) for i in ids]
+    else:
+        targets = [(f.get("id") or f"#{k}", f) for k, f in enumerate(spec.get("features", []))]
+    for key, f in targets:
+        meas = f.get("meas", []) if f.get("id") else []
+        miss = [p for p in feature_params(f) if p not in meas]
         if miss:
-            out[f["id"]] = miss
+            out[key] = miss
     return out
 
 

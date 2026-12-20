@@ -5,7 +5,7 @@ description: Ghép các chi tiết đã dựng thành cụm lắp (assembly.json
 
 # Ghép cụm lắp + bản vẽ lắp
 
-Trả lời tiếng Việt, ngắn. Lệnh chạy từ gốc repo. `PY` = đường dẫn trong file `.python-path` (do `setup.ps1` ghi). Bash: `PY=$(cat .python-path)`; PowerShell: `$PY = Get-Content .python-path`. Chưa có file → chạy `powershell -File setup.ps1` trước.
+Trả lời tiếng Việt, ngắn. Lệnh chạy từ gốc repo. `PY` = đường dẫn trong file `.python-path` (do `setup.ps1` ghi). Bash: `PY=$(tr -d '\r' < .python-path)`; PowerShell: `$PY = (Get-Content .python-path -Raw).Trim()`. Chưa có file → chạy `powershell -ExecutionPolicy Bypass -File setup.ps1` trước.
 Ảnh tham chiếu: `san-pham/<ma-sp>/anh/cum/` (không bao giờ `anh-goc/`).
 File: `san-pham/<ma-sp>/cum-lap/assembly.json`, kết quả `san-pham/<ma-sp>/cum-lap/out/`.
 

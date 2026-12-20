@@ -21,7 +21,7 @@ import cadquery as cq  # noqa: E402
 from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec  # noqa: E402
 
 from partlib import build as build_part  # noqa: E402
-from spec_check import feature_frame, unmeasured  # noqa: E402
+from spec_check import check_spec, feature_frame, unmeasured  # noqa: E402
 
 AXIS_DIR = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}
 COAX_TOL = 0.5
@@ -47,6 +47,9 @@ def load(path) -> dict:
             specs[p["id"]] = json.loads(sp.read_text(encoding="utf-8"))
         except Exception as e:
             raise AssemblyError(f"chi tiết {p['id']}: không đọc được spec {p['spec']}: {e}")
+        errs = check_spec(specs[p["id"]])
+        if errs:
+            raise AssemblyError(f"chi tiết {p['id']} ({p['spec']}): " + "; ".join(errs))
     if asm.get("base") and asm["base"] not in ids:
         raise AssemblyError(f"base '{asm['base']}' không phải chi tiết nào; id hợp lệ: {', '.join(ids)}")
     asm["_specs"] = specs
