@@ -1,0 +1,8 @@
+{"name": "cum_mau", "title": "Cụm mẫu", "base": "than",
+ "parts": [
+  {"id": "than", "spec": "tam_de.json", "color": "alu"},
+  {"id": "nap", "spec": "nap.json", "color": "blue",
+   "place": [{"align": {"a": "lo_vit#1", "b": "than.lo_vit#1"}}]}],
+ "check_coaxial": [["nap.lo_vit#2", "than.lo_vit#2"]],
+ "sequence": [{"step": 1, "parts": ["than"], "op": "đặt lên đồ gá"},
+              {"step": 2, "parts": ["nap"], "op": "bắt vít từ trên xuống", "dir": [0, 0, -1]}]}
