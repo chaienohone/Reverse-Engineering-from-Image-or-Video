@@ -214,12 +214,8 @@ def main(argv):
         return 2
     out = Path(argv[1])
     write_outputs(asm, insts, out, compare)
-    try:
-        from drawing import make_drawing
-    except ImportError:
-        make_drawing = None
-    if make_drawing:
-        make_drawing(asm, insts, out / f"{asm.get('name', 'cum')}_ban_ve_lap.pdf")
+    from drawing import make_drawing
+    make_drawing(asm, insts, out / f"{asm.get('name', 'cum')}_ban_ve_lap.pdf")
     for m in msgs:
         print(m)
     print(f"OK {len(insts)} chi tiết, {'SƠ BỘ' if preliminary(asm) else 'ĐÃ ĐO'}")

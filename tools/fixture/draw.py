@@ -97,8 +97,12 @@ def extent(polys):
 class Sheet:
     MARGIN = 10                     # mm, same on every side
 
-    def __init__(self, landscape=True):
-        self.W, self.H = (297, 210) if landscape else (210, 297)
+    SIZES = {"A4": (297, 210), "A3": (420, 297)}
+
+    def __init__(self, landscape=True, size="A4"):
+        self.size = size
+        w, h = self.SIZES[size]
+        self.W, self.H = (w, h) if landscape else (h, w)
         self.fig = plt.figure(figsize=(self.W / 25.4, self.H / 25.4))
         ax = self.fig.add_axes([0, 0, 1, 1])
         ax.set_xlim(0, self.W); ax.set_ylim(0, self.H); ax.set_aspect("equal"); ax.axis("off")
@@ -149,7 +153,7 @@ class Sheet:
             self.text(x0 + 80, y0 + 23 - (k - (len(lines[:3]) - 1) / 2) * (hh + 1.6), l, hh,
                       ha="center", va="center", weight="bold")
         self.text(x0 + 80, y0 + 6, subtitle or number, 2.5, ha="center", va="center")
-        r = [("Khổ", "A4"), ("Tờ", sheet), ("Tỉ lệ", scale), ("Vật liệu", material)]
+        r = [("Khổ", self.size), ("Tờ", sheet), ("Tỉ lệ", scale), ("Vật liệu", material)]
         for i, (a, b) in enumerate(r):
             yy = y0 + 8 * i + 2.6
             self.text(x0 + 106, yy, a, 1.8, color="#333333")
@@ -162,6 +166,16 @@ class Sheet:
 
     def png(self, path, dpi=110):
         self.fig.savefig(path, dpi=dpi)
+
+
+PRELIMINARY_TEXT = "SƠ BỘ – KÍCH THƯỚC ƯỚC LƯỢNG"
+
+
+def stamp_preliminary(sheet):
+    """Red diagonal stamp across the frame: drawing is not for manufacturing."""
+    sheet.ax.text((sheet.fx0 + sheet.fx1) / 2, (sheet.fy0 + sheet.fy1) / 2, PRELIMINARY_TEXT,
+                  fontsize=fs(9), ha="center", va="center", rotation=30, color="#d0021b",
+                  alpha=0.35, weight="bold", family=FONT, zorder=20)
 
 
 # ---------------------------------------------------------------- views
