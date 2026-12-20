@@ -1,0 +1,5 @@
+{"name": "nap", "title": "Nắp", "material": "chưa rõ",
+ "features": [
+  {"id": "than", "op": "add", "shape": "box", "size": [120, 80, 4]},
+  {"id": "lo_vit", "op": "cut", "shape": "hole", "d": 5.5, "depth": "thru", "at": [45, 25, 0], "axis": "+Z", "mirror": ["YZ", "XZ"]}
+ ]}

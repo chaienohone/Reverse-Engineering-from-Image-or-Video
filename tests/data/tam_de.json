@@ -1,0 +1,5 @@
+{"name": "tam_de", "title": "Tấm đế", "material": "chưa rõ",
+ "features": [
+  {"id": "than", "op": "add", "shape": "box", "size": [120, 80, 10]},
+  {"id": "lo_vit", "op": "cut", "shape": "hole", "d": 6.6, "depth": "thru", "at": [45, 25, 10], "axis": "-Z", "mirror": ["YZ", "XZ"]}
+ ]}

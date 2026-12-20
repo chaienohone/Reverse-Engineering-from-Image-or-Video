@@ -1,0 +1,8 @@
+cadquery
+matplotlib
+cairosvg
+pillow
+pillow-heif
+opencv-python-headless
+numpy
+pytest
