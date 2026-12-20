@@ -191,6 +191,48 @@ def cmd_concepts(spec_path, out, show_part):
     print("-> " + pdfp)
 
 
+# ====================================================================== measurement gate
+def measurement_gate(spec, spec_path):
+    """Detailed fixture only on measured locating geometry. Returns error lines (empty = OK)."""
+    errs = []
+    for key in ("assembly", "requires_meas"):
+        if key not in spec:
+            errs.append('ERROR fixture.json thiếu "%s"' % key)
+    if errs:
+        return errs, 0
+    if not spec["requires_meas"]:
+        return ['ERROR "requires_meas" rỗng – liệt kê các feature đồ gá tì/định vị vào'], 0
+    here = os.path.dirname(os.path.abspath(__file__))
+    for sub in ("part", "assembly"):
+        p = os.path.join(os.path.dirname(here), sub)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import assembly as A
+    from spec_check import unmeasured
+    ap = spec["assembly"]
+    if not os.path.isabs(ap):
+        ap = os.path.join(os.path.dirname(os.path.abspath(spec_path)), ap)
+    try:
+        asm = A.load(ap)
+    except A.AssemblyError as e:
+        return ["ERROR %s" % e], 0
+    n_missing = 0
+    for ref in spec["requires_meas"]:
+        pid, _, fid = ref.partition(".")
+        if pid not in asm["_specs"]:
+            errs.append("ERROR không tìm thấy %s – chi tiết hợp lệ: %s" % (ref, ", ".join(asm["_specs"])))
+            continue
+        try:
+            miss = unmeasured(asm["_specs"][pid], [fid])
+        except KeyError as e:
+            errs.append("ERROR không tìm thấy %s – %s" % (ref, e.args[0]))
+            continue
+        if miss:
+            errs.append("ERROR %s chưa đo: %s" % (ref, ", ".join(miss[fid])))
+            n_missing += len(miss[fid])
+    return errs, n_missing
+
+
 # ====================================================================== build (final)
 def _anchor(it, others, view):
     n, _, _ = D.basis(view)
@@ -253,12 +295,19 @@ def place_balloons(sheet, V, insts, bl, order=("top", "front", "left")):
 
 def cmd_build(spec_path, out, show_part):
     spec = json.load(open(spec_path, encoding="utf-8"))
+    errs, n_missing = measurement_gate(spec, spec_path)
+    if errs:
+        for e in errs:
+            print(e)
+        if n_missing:
+            print("Cần đo thêm %d kích thước trước khi dựng đồ gá chi tiết." % n_missing)
+        sys.exit(2)
     date = spec.get("date", datetime.date.today().strftime("%d/%m/%Y"))
     fx = spec["fixture"]
     os.makedirs(out, exist_ok=True)
     part = F.load_part(spec.get("part"))
     insts = F.build(fx)
-    _run_checks(insts, part, fx, "Đồ gá")
+    _run_checks(insts, part, fx, "Đồ gá", F.load_part(spec.get("base")))
     bl = F.bom(insts)
     pos_of = {i: l["pos"] for l in bl for i in l["ids"]}
     name = spec.get("asm_name", "do_ga")
