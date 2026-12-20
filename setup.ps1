@@ -13,4 +13,5 @@ $req = Join-Path $PSScriptRoot "requirements.txt"
 & $py -c "import cadquery, matplotlib, cv2, pillow_heif" 2>$null
 if ($LASTEXITCODE -ne 0) { & $py -m pip install -q -r $req }
 & $py -c "import cadquery, matplotlib, cv2, pillow_heif; print('ready')"
+Set-Content -Path (Join-Path $PSScriptRoot ".python-path") -Value $py -Encoding ascii
 Write-Output "PYTHON=$py"
