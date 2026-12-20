@@ -12,6 +12,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixlib as F
 import draw as D
 from matplotlib.backends.backend_pdf import PdfPages
+for _s in (sys.stdout, sys.stderr):  # bảng mã console Windows (cp1252) không in được tiếng Việt
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 # ====================================================================== analyze

@@ -20,6 +20,11 @@ try:
 except ImportError:  # HEIC sẽ báo lỗi khi gặp
     pillow_heif = None
 
+for _s in (sys.stdout, sys.stderr):  # bảng mã console Windows (cp1252) không in được tiếng Việt
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".bmp", ".tif", ".tiff"}
 VIDEO_EXT = {".mp4", ".mov", ".avi", ".mkv", ".m4v"}
 MAX_SIDE = 1600

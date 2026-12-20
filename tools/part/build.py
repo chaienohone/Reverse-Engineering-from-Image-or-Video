@@ -14,6 +14,12 @@ from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape  # noqa: E402
 from OCP.HLRAlgo import HLRAlgo_Projector  # noqa: E402
 from OCP.BRepLib import BRepLib  # noqa: E402
 from partlib import build  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # bảng mã console Windows (cp1252) không in được tiếng Việt
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+from spec_check import check_spec, unmeasured  # noqa: E402
 
 # view name -> (normal towards viewer, screen-x direction)
 VIEWS = {
@@ -159,7 +165,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     spec = json.load(open(spec_path, encoding="utf-8"))
     name = spec.get("name", "part")
+    spec_errs = check_spec(spec)
     part, warnings, colored = build(spec)
+    warnings = spec_errs + warnings
     step = os.path.join(out, f"{name}.step")
     cq.exporters.export(part, step, cq.exporters.ExportTypes.STEP)
     from render import render, face_colors
@@ -186,6 +194,12 @@ def main():
         print("CMP :", cmp_path)
     for w in warnings:
         print("WARN:", w)
+    n_f = len(spec["features"])
+    try:
+        n_meas = n_f - len(unmeasured(spec))
+    except KeyError:
+        n_meas = 0
+    print(f"ĐO: {n_meas}/{n_f}")
 
 
 if __name__ == "__main__":
