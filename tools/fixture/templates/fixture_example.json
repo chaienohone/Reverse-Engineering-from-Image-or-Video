@@ -1,0 +1,42 @@
+{
+ "part": "C:/Users/maygi/Downloads/bent_bracket.step",
+ "title": "Đồ gá lắp ráp bent_bracket",
+ "asm_name": "DG_BB_B",
+ "drawing_no": "DG-BB-B-00",
+ "notes": [
+  "Mặt 3 chốt tì sau khi lắp mài đồng phẳng, sai lệch ≤ 0,02 mm.",
+  "Khoảng cách tâm 2 bạc 68,6 ±0,01; bạc ô van quay rãnh theo phương X.",
+  "Tấm đế anod cứng; vát mép mọi cạnh 0,5×45°; vát dẫn hướng bạc 0,2×45°."
+ ],
+ "dims": [{"view": "top", "p1": [-34.3, 36, -6], "p2": [34.3, 36, -6], "dir": "h", "off": -32, "tol": " ±0,01"}],
+ "fixture": {
+  "locators": [
+   {"label": "1", "at": [-32, 24, 0], "dir": [0, 0, 1]},
+   {"label": "2", "at": [32, 24, 0], "dir": [0, 0, 1]},
+   {"label": "3", "at": [0, 7.7, 0], "dir": [0, 0, 1]},
+   {"label": "4", "at": [-37.5, 36, -0.8], "dir": [1, 0, 0]},
+   {"label": "5", "at": [-34.3, 32.8, -0.8], "dir": [0, 1, 0]},
+   {"label": "6", "at": [34.3, 32.8, -0.8], "dir": [0, 1, 0]}
+  ],
+  "components": [
+   {"id": "base", "name": "Tấm đế zero-point", "type": "make", "material": "A6061-T6", "color": "alu",
+    "features": [{"op": "add", "shape": "box", "size": [150, 80, 16], "at": [0, 22, -22], "r": 5}]},
+   {"id": "support", "name": "Tấm đỡ mặt bích", "type": "make", "material": "C45 tôi cải thiện", "color": "blue",
+    "features": [{"op": "add", "shape": "box", "size": [90, 12, 16], "at": [0, -6.1, -6]}]},
+   {"id": "scr_sup", "name": "Vít lục giác chìm M6×20", "type": "buy", "std": "DIN 912 M6×20 – 12.9", "material": "Thép 12.9", "color": "black",
+    "kind": "shcs", "M": 6, "L": 20, "at": [30, -6.1, -22], "axis": "+Z", "host": "support", "thru": "base", "sunk": true, "mirror": ["YZ"]},
+   {"id": "dw_sup", "name": "Chốt chẻ trụ Ø5×20", "type": "buy", "std": "ISO 8734 5×20", "material": "Thép tôi", "color": "steel",
+    "kind": "dowel", "d": 5, "L": 20, "at": [40, -6.1, -16], "axis": "+Z", "host": ["support", "base"], "mirror": ["YZ"]},
+   {"id": "pad10", "name": "Chốt tì đầu phẳng Ø10", "type": "buy", "std": "DIN 6321 / Misumi KTSN10", "material": "SUJ2 tôi 58 HRC", "color": "steel",
+    "kind": "rest_pad", "at": [32, 24, 0], "axis": "+Z", "d": 10, "h": 6, "host": "base", "mirror": ["YZ"]},
+   {"id": "pad8", "name": "Chốt tì đầu phẳng Ø8", "type": "buy", "std": "DIN 6321 / Misumi KTSN8", "material": "SUJ2 tôi 58 HRC", "color": "steel",
+    "kind": "rest_pad", "at": [0, 7.7, 0], "axis": "+Z", "d": 8, "h": 6, "shank_d": 5, "host": "base"},
+   {"id": "bush_r", "name": "Bạc định vị lỗ tròn Ø6,45", "type": "make", "material": "SKD11 tôi 58 HRC", "color": "brass",
+    "kind": "bush", "at": [-34.3, 36, -6], "axis": "+Z", "D": 12, "bore": 6.45, "h": 5.7, "lead": 0.2, "host": "base"},
+   {"id": "bush_s", "name": "Bạc định vị lỗ ô van", "type": "make", "material": "SKD11 tôi 58 HRC", "color": "brass",
+    "kind": "bush", "at": [34.3, 36, -6], "axis": "+Z", "xdir": "+X", "D": 12, "bore": 6.45, "slot": 1.0, "h": 5.7, "lead": 0.2, "host": "base"},
+   {"id": "stud", "name": "Chốt kéo zero-point", "type": "buy", "std": "Theo hệ zero-point (Ø20, M10)", "material": "Thép tôi", "color": "steel",
+    "kind": "pull_stud", "at": [50, 22, -22], "axis": "-Z", "host": "base", "mirror": ["YZ"]}
+  ]
+ }
+}

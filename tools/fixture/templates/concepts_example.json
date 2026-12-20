@@ -1,0 +1,71 @@
+{
+ "project": "Đồ gá lắp ráp – bent_bracket (tôn 1,5 mm, 80×44×25) – zero-point, 1 chi tiết/lần, không kẹp",
+ "part": "C:/Users/maygi/Downloads/bent_bracket.step",
+ "drawing_no": "DG-BB-01 / Concept 2D",
+ "options": [
+  {
+   "id": "A", "name": "Khối định hình thả rơi",
+   "scheme": [
+    {"elem": "Mặt trên khối định hình (đỡ mặt đáy)", "pts": "1,2,3", "dof": "Tz, Rx, Ry"},
+    {"elem": "Thành sau + 2 chặn cuối cánh (khe hở 0,1)", "pts": "4,5", "dof": "Ty, Rz"},
+    {"elem": "2 thành bên (khe hở 0,1)", "pts": "6", "dof": "Tx"}
+   ],
+   "locators": [
+    {"label": "1", "at": [-32, 24, 0], "dir": [0, 0, 1]},
+    {"label": "2", "at": [32, 24, 0], "dir": [0, 0, 1]},
+    {"label": "3", "at": [0, 7.7, 0], "dir": [0, 0, 1]},
+    {"label": "4", "at": [-30, 0, 6], "dir": [0, 1, 0]},
+    {"label": "5", "at": [30, 0, 6], "dir": [0, 1, 0]},
+    {"label": "6", "at": [-40, 20, 0.75], "dir": [1, 0, 0]}
+   ],
+   "components": [
+    {"id": "base", "name": "Tấm đế zero-point", "type": "make", "material": "A6061-T6", "color": "alu",
+     "features": [{"op": "add", "shape": "box", "size": [150, 90, 16], "at": [0, 22, -22], "r": 5}]},
+    {"id": "nest", "name": "Khối định hình", "type": "make", "material": "A6061-T6, anod cứng", "color": "blue",
+     "features": [
+      {"op": "add", "shape": "box", "size": [96, 60, 6], "at": [0, 20, -6]},
+      {"op": "add", "shape": "box", "size": [80, 9.9, 9], "at": [0, -5.05, 0]},
+      {"op": "add", "shape": "box", "size": [7.9, 36, 6], "at": [44.05, 22, 0], "mirror": ["YZ"]},
+      {"op": "add", "shape": "box", "size": [16, 5.9, 6], "at": [32, 47.05, 0], "mirror": ["YZ"]},
+      {"op": "cut", "shape": "hole", "d": 10, "depth": "thru", "at": [34.3, 36, 0], "axis": "-Z", "mirror": ["YZ"]},
+      {"op": "cut", "shape": "slot", "length": 11, "width": 5, "h": 1.5, "at": [26.9, 12.2, 0], "axis": "-Z", "xdir": [0, 1, 0], "mirror": ["YZ"]}
+     ]},
+    {"id": "stud", "name": "Chốt kéo zero-point", "type": "buy", "std": "Theo hệ zero-point (Ø20, M10)", "material": "Thép tôi", "color": "steel",
+     "kind": "pull_stud", "at": [50, 22, -22], "axis": "-Z", "host": "base", "mirror": ["YZ"]}
+   ]
+  },
+  {
+   "id": "B", "name": "Chốt tì + bạc ôm 2 vấu M5",
+   "scheme": [
+    {"elem": "3 chốt tì đầu phẳng – mặt đáy", "pts": "1,2,3", "dof": "Tz, Rx, Ry"},
+    {"elem": "Bạc tròn ôm vấu M5 trái", "pts": "4,5", "dof": "Tx, Ty"},
+    {"elem": "Bạc ô van ôm vấu M5 phải", "pts": "6", "dof": "Rz"},
+    {"elem": "Tấm đỡ mặt bích (khe 0,1 – chỉ đỡ lực lắp)", "pts": "–", "dof": "–"}
+   ],
+   "locators": [
+    {"label": "1", "at": [-32, 24, 0], "dir": [0, 0, 1]},
+    {"label": "2", "at": [32, 24, 0], "dir": [0, 0, 1]},
+    {"label": "3", "at": [0, 7.7, 0], "dir": [0, 0, 1]},
+    {"label": "4", "at": [-37.5, 36, -0.8], "dir": [1, 0, 0]},
+    {"label": "5", "at": [-34.3, 32.8, -0.8], "dir": [0, 1, 0]},
+    {"label": "6", "at": [34.3, 32.8, -0.8], "dir": [0, 1, 0]}
+   ],
+   "components": [
+    {"id": "base", "name": "Tấm đế zero-point", "type": "make", "material": "A6061-T6", "color": "alu",
+     "features": [{"op": "add", "shape": "box", "size": [150, 80, 16], "at": [0, 22, -22], "r": 5}]},
+    {"id": "support", "name": "Tấm đỡ mặt bích", "type": "make", "material": "C45 tôi cải thiện", "color": "blue",
+     "features": [{"op": "add", "shape": "box", "size": [90, 12, 16], "at": [0, -6.1, -6]}]},
+    {"id": "pad10", "name": "Chốt tì đầu phẳng Ø10", "type": "buy", "std": "DIN 6321 / Misumi KTSN10", "material": "SUJ2 tôi 58 HRC", "color": "steel",
+     "kind": "rest_pad", "at": [32, 24, 0], "axis": "+Z", "d": 10, "h": 6, "host": "base", "mirror": ["YZ"]},
+    {"id": "pad8", "name": "Chốt tì đầu phẳng Ø8", "type": "buy", "std": "DIN 6321 / Misumi KTSN8", "material": "SUJ2 tôi 58 HRC", "color": "steel",
+     "kind": "rest_pad", "at": [0, 7.7, 0], "axis": "+Z", "d": 8, "h": 6, "shank_d": 5, "host": "base"},
+    {"id": "bush_r", "name": "Bạc định vị lỗ tròn Ø6,45", "type": "make", "material": "SKD11 tôi 58 HRC", "color": "brass",
+     "kind": "bush", "at": [-34.3, 36, -6], "axis": "+Z", "D": 12, "bore": 6.45, "h": 5.7, "lead": 0.2, "host": "base"},
+    {"id": "bush_s", "name": "Bạc định vị lỗ ô van", "type": "make", "material": "SKD11 tôi 58 HRC", "color": "brass",
+     "kind": "bush", "at": [34.3, 36, -6], "axis": "+Z", "xdir": "+X", "D": 12, "bore": 6.45, "slot": 1.0, "h": 5.7, "lead": 0.2, "host": "base"},
+    {"id": "stud", "name": "Chốt kéo zero-point", "type": "buy", "std": "Theo hệ zero-point (Ø20, M10)", "material": "Thép tôi", "color": "steel",
+     "kind": "pull_stud", "at": [50, 22, -22], "axis": "-Z", "host": "base", "mirror": ["YZ"]}
+   ]
+  }
+ ]
+}
