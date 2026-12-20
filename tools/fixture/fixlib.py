@@ -367,7 +367,7 @@ def _pt_dist(p, shape):
     return cq.Vertex.makeVertex(*p).distance(shape)
 
 
-def check(insts, part, fx):
+def check(insts, part, fx, base=None):
     msgs = []
     if part is not None:
         for it in insts:
@@ -407,7 +407,11 @@ def check(insts, part, fx):
             msgs.append("%s mặt lắp %s#%d tại (%.1f, %.1f, %.1f) pháp tuyến (%.0f,%.0f,%.0f)%s" % (
                 "OK    " if ok else "WARN  ", it["id"], it["inst"], mc.x, mc.y, mc.z, n.x, n.y, n.z,
                 "" if ok else " – chưa có đế/khối đỡ"))
-    msgs += cog_check(part, fx)
+    if base is not None:
+        msgs += cog_check(base, fx, "[nền]")
+        msgs += cog_check(part, fx, "[cụm]")
+    else:
+        msgs += cog_check(part, fx)
     return msgs
 
 
@@ -428,12 +432,16 @@ def _hull(pts):
     return lo[:-1] + up[:-1]          # counter-clockwise
 
 
-def cog_check(part, fx):
+def cog_check(part, fx, tag=""):
     """Clamp-free fixtures rely on gravity: the part's centre of mass (XY) must lie inside
     the polygon of the upward (+Z) support points, else the part tips over when placed.
     Skipped when the option has clamps (the clamps hold the part)."""
     if part is None or fx.get("clamps"):
         return []
+    return [m + (" " + tag if tag else "") for m in _cog(part, fx)]
+
+
+def _cog(part, fx):
     sup = []
     for L in fx.get("locators", []):
         d = L["dir"]

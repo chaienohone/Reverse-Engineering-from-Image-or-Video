@@ -143,12 +143,13 @@ def legend(sh, x, y, show_part, clamps=False):
         sh.text(x + 105, y, "K = điểm kẹp (mũi tên đỏ = hướng lực kẹp)", 2.0, color="#c0392b")
 
 
-def _run_checks(insts, part, fx, tag):
-    msgs = F.check(insts, part, fx)
+def _run_checks(insts, part, fx, tag, base=None):
+    msgs = F.check(insts, part, fx, base)
     bad = [m for m in msgs if not m.startswith("OK")]
     print("%s: %d chi tiết, %d kiểm tra OK, %d lỗi/cảnh báo" % (tag, len(insts), len(msgs) - len(bad), len(bad)))
-    for m in bad:
-        print("  " + m)
+    for m in msgs:                     # trọng tâm luôn in (nền và cụm), lỗi/cảnh báo luôn in
+        if m in bad or "trọng tâm" in m:
+            print("  " + m)
 
 
 # ====================================================================== concepts
@@ -157,12 +158,13 @@ def cmd_concepts(spec_path, out, show_part):
     date = spec.get("date", datetime.date.today().strftime("%d/%m/%Y"))
     os.makedirs(out, exist_ok=True)
     part = F.load_part(spec.get("part"))
+    base = F.load_part(spec.get("base"))
     pdfp = os.path.join(out, "concepts.pdf")
     n = len(spec["options"])
     with PdfPages(pdfp) as pdf:
         for i, o in enumerate(spec["options"]):
             insts = F.build(o)
-            _run_checks(insts, part, o, "PA " + o["id"])
+            _run_checks(insts, part, o, "PA " + o["id"], base)
             sh = D.Sheet(True)
             X0 = sh.fx0 + 3
             sh.text(X0, sh.fy1 - 8, "PHƯƠNG ÁN %s – %s" % (o["id"], o["name"].upper()), 4.2, weight="bold")
@@ -182,6 +184,8 @@ def cmd_concepts(spec_path, out, show_part):
             legend(sh, X0, sh.fy0 + 2.5, show_part, bool(o.get("clamps")))
             sh.title_block("Đồ gá lắp ráp – PA %s" % o["id"], material="—", scale=sc, sheet="%d/%d" % (i + 1, n),
                            subtitle=spec.get("drawing_no", "Concept 2D"), drawn=spec.get("designer", ""), date=date)
+            if spec.get("preliminary"):
+                D.stamp_preliminary(sh)
             sh.png(os.path.join(out, "concept_%s.png" % o["id"]), dpi=80)
             sh.save(pdf)
     print("-> " + pdfp)
